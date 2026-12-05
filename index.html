@@ -413,15 +413,16 @@ $("copy").onclick=async e=>{e.preventDefault();try{await navigator.clipboard.wri
 (async()=>{const vc=$("vc"),own=(()=>{try{if(location.hash==="#me")localStorage.setItem("kz_own","1");return localStorage.getItem("kz_own")==="1"}catch(_){return false}})();
   const base=(S.pageUrl||location.origin+location.pathname).split("#")[0];let h=0;for(const c of base)h=(h*31+c.charCodeAt(0))|0;
   const id="kz"+(h>>>0).toString(36),api=(n,up)=>"https://abacus.jasoncameron.dev/"+(up?"hit":"get")+"/kz-pages/"+id+"-"+n;
-  const call=async(n,up)=>{try{const r=await fetch(api(n,up),{cache:"no-store"});if(!r.ok)return 0;const j=await r.json();return +j.value||0}catch(_){return null}};
-  let seen=0,sess=0;try{seen=localStorage.getItem("kz_seen");sess=sessionStorage.getItem("kz_sess")}catch(_){}
+  const call=async(n,up)=>{try{const r=await fetch(api(n,up),{cache:"no-store"});if(r.status===404&&!up)return 0;if(!r.ok)return null;const j=await r.json();return +j.value||0}catch(_){return null}};
+  let seen=0,sess=0;try{seen=localStorage.getItem("kz_seen2");sess=sessionStorage.getItem("kz_sess2")}catch(_){}
   const countIt=!own&&!sess;
   const total=await call("v",countIt);
   if(total===null){vc.style.display="none";return}
-  const uniq=await call("u",countIt&&!seen);
-  if(countIt)try{sessionStorage.setItem("kz_sess","1");localStorage.setItem("kz_seen","1")}catch(_){}
-  vc.dataset.t=total;vc.dataset.u=uniq;
-  vc.textContent=total+(total>1?" visites":" visite")+" · "+uniq+(uniq>1?" visiteurs":" visiteur")})();
+  let uniq=await call("u",countIt&&!seen);
+  if(uniq===0&&!own)uniq=await call("u",true);
+  if(countIt&&uniq!==null)try{sessionStorage.setItem("kz_sess2","1");localStorage.setItem("kz_seen2","1")}catch(_){}
+  const t=total+(total>1?" visites":" visite");
+  vc.textContent=uniq===null?t:t+" · "+uniq+(uniq>1?" visiteurs":" visiteur")})();
 const gate=$("gate");
 function enter(){gate.classList.add("off");document.body.classList.add("in");setAudio(true)}
 gate.onclick=enter;gate.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")enter()};
