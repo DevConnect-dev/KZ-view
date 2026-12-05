@@ -412,8 +412,8 @@ $("copy").onclick=async e=>{e.preventDefault();try{await navigator.clipboard.wri
 /* vraies visites : compteur partagé entre tous les visiteurs (counterapi.dev) */
 (async()=>{const vc=$("vc"),own=(()=>{try{if(location.hash==="#me")localStorage.setItem("kz_own","1");return localStorage.getItem("kz_own")==="1"}catch(_){return false}})();
   const base=(S.pageUrl||location.origin+location.pathname).split("#")[0];let h=0;for(const c of base)h=(h*31+c.charCodeAt(0))|0;
-  const id="kz"+(h>>>0).toString(36),api=n=>"https://api.counterapi.dev/v1/kz-pages/"+id+"-"+n;
-  const call=async(n,up)=>{try{const r=await fetch(api(n)+(up?"/up":""),{cache:"no-store"});if(!r.ok)return 0;const j=await r.json();return +j.count||0}catch(_){return null}};
+  const id="kz"+(h>>>0).toString(36),api=(n,up)=>"https://abacus.jasoncameron.dev/"+(up?"hit":"get")+"/kz-pages/"+id+"-"+n;
+  const call=async(n,up)=>{try{const r=await fetch(api(n,up),{cache:"no-store"});if(!r.ok)return 0;const j=await r.json();return +j.value||0}catch(_){return null}};
   let seen=0,sess=0;try{seen=localStorage.getItem("kz_seen");sess=sessionStorage.getItem("kz_sess")}catch(_){}
   const countIt=!own&&!sess;
   const total=await call("v",countIt);
