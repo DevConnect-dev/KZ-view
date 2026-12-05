@@ -414,15 +414,21 @@ $("copy").onclick=async e=>{e.preventDefault();try{await navigator.clipboard.wri
   const base=(S.pageUrl||location.origin+location.pathname).split("#")[0];let h=0;for(const c of base)h=(h*31+c.charCodeAt(0))|0;
   const id="kz"+(h>>>0).toString(36),api=(n,up)=>"https://abacus.jasoncameron.dev/"+(up?"hit":"get")+"/kz-pages/"+id+"-"+n;
   const call=async(n,up)=>{try{const r=await fetch(api(n,up),{cache:"no-store"});if(r.status===404&&!up)return 0;if(!r.ok)return null;const j=await r.json();return +j.value||0}catch(_){return null}};
-  let seen=0,sess=0;try{seen=localStorage.getItem("kz_seen2");sess=sessionStorage.getItem("kz_sess2")}catch(_){}
+  let sess=0,liked=0;try{sess=sessionStorage.getItem("kz_sess2");liked=localStorage.getItem("kz_liked")}catch(_){}
   const countIt=!own&&!sess;
   const total=await call("v",countIt);
   if(total===null){vc.style.display="none";return}
-  let uniq=await call("u",countIt&&!seen);
-  if(uniq===0&&!own)uniq=await call("u",true);
-  if(countIt&&uniq!==null)try{sessionStorage.setItem("kz_sess2","1");localStorage.setItem("kz_seen2","1")}catch(_){}
-  const t=total+(total>1?" visites":" visite");
-  vc.textContent=uniq===null?t:t+" · "+uniq+(uniq>1?" visiteurs":" visiteur")})();
+  if(countIt)try{sessionStorage.setItem("kz_sess2","1")}catch(_){}
+  let likes=await call("l",false);
+  const t=document.createElement("span");t.textContent=total+(total>1?" visites":" visite");
+  vc.textContent="";vc.append(t);
+  if(likes===null)return;
+  vc.append(" · ");
+  const b=document.createElement("button");b.type="button";b.id="likeBtn";
+  b.style.cssText="background:none;border:0;padding:0;margin:0;font:inherit;cursor:pointer;color:inherit";
+  const paint=()=>{b.textContent=(liked?"♥ ":"♡ ")+likes+(likes>1?" likes":" like");b.style.color=liked?"#ff4d6d":"inherit";b.setAttribute("aria-label",liked?"Tu as liké":"Liker cette page");b.style.cursor=liked?"default":"pointer"};
+  b.onclick=async()=>{if(liked)return;liked=1;likes++;paint();try{localStorage.setItem("kz_liked","1")}catch(_){}const v=await call("l",true);if(v!==null&&v>0){likes=v;paint()}};
+  paint();vc.append(b)})();
 const gate=$("gate");
 function enter(){gate.classList.add("off");document.body.classList.add("in");setAudio(true)}
 gate.onclick=enter;gate.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")enter()};
